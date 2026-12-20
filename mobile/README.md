@@ -22,7 +22,7 @@ The API base comes from `EXPO_PUBLIC_API_BASE` and defaults to the live server.
 
 | Target | Command |
 | --- | --- |
-| Live, `https://team20.xtradot.co` (default) | `npx expo start --port 8082` |
+| Live, `https://209-74-72-132.sslip.io` (default) | `npx expo start --port 8082` |
 | Local PHP API on this Mac | `EXPO_PUBLIC_API_BASE=http://localhost:8080 npx expo start --port 8082 --clear` |
 | A phone on the same Wi-Fi, local API | `EXPO_PUBLIC_API_BASE=http://<your-mac-ip>:8080 npx expo start --clear` |
 
@@ -73,12 +73,14 @@ The assistant (`POST /api/assistant/ask`), the street card (`GET /api/homes/{id}
 A release APK can be built locally, with no Expo account:
 
 ```bash
-export JAVA_HOME=/opt/homebrew/opt/openjdk@17 ANDROID_HOME=$HOME/Library/Android/sdk
+# Any JDK 17 or later; Android Studio ships one
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ANDROID_HOME=$HOME/Library/Android/sdk
 npx expo prebuild --platform android --no-install
 cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
 cp app/build/outputs/apk/release/app-release.apk ../dist/klimatex.apk
 ```
 
+- Raise `version` and `android.versionCode` in `app.json` for every build you share, or phones won't take it as an update.
 - It points at the live server unless `EXPO_PUBLIC_API_BASE` is set when building.
 - It is signed with the Android debug key that `expo prebuild` generates. That is fine for sharing a demo APK, but not for the Play Store, and a later build must be signed with the same key to install over it. `android/`, `dist/` and `*.keystore` are in `.gitignore`.
 - It runs on Android 7 and later, on ARM phones (arm64-v8a and armeabi-v7a). First build takes about 10 minutes.

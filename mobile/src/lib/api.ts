@@ -1,7 +1,7 @@
 import * as SecureStore from "expo-secure-store";
 
 /** Where the API lives. Set EXPO_PUBLIC_API_BASE to point at a local server, e.g. http://localhost:8080. */
-export const API_BASE = (process.env.EXPO_PUBLIC_API_BASE ?? "https://team20.xtradot.co").replace(/\/+$/, "");
+export const API_BASE = (process.env.EXPO_PUBLIC_API_BASE ?? "https://209-74-72-132.sslip.io").replace(/\/+$/, "");
 
 export type Role = "household" | "installer" | "auditor" | "buyer" | "lender" | "admin";
 

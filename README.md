@@ -2,7 +2,7 @@
 
 KlimateX turns a Lagos household's switch from a petrol generator to solar into verified carbon credits, and pays the family their share, often straight into an Access Bank solar loan.
 
-Built for the Access Youth Tech Forge 2026 hackathon (team20). Live demo: https://team20.xtradot.co. **All homes, people and readings are synthetic.**
+Built for the Access Youth Tech Forge 2026 hackathon (team20). Live demo: https://klimatex-ng.vercel.app. **All homes, people and readings are synthetic.**
 
 ## Start here
 
@@ -68,5 +68,5 @@ Sign in as a family with phone `0700 001 0012` (Adaeze, Home 12): the sign-in co
 
 - **Secrets:** the team20 kubeconfig, `.env` files, keystores and API keys. Ask the team lead.
 - **Build output:** the built website in `backend-php/public/` (run `npm run publish:site` in `web/`), and the generated `mobile/ios/` and `mobile/android/` projects.
-- **The Android APK:** build it with the steps in `mobile/README.md`, or download it from this repository's Releases page, then place it at `web/public/downloads/klimatex.apk` before publishing the site.
+- **The Android APK:** build it with the steps in `mobile/README.md`, or download it from this repository's Releases page. The website links to the address in `NEXT_PUBLIC_ANDROID_APK`, set in the Vercel project.
 - **The organisers' sandbox guide:** it is theirs to share.

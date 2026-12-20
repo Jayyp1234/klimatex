@@ -4,11 +4,13 @@ namespace App\Config;
 
 use RuntimeException;
 
-/** All runtime settings. The same image runs on a laptop (mock, SQLite) and in team20 (live, Postgres). */
+/** All runtime settings. The same image runs on a laptop (mock, SQLite) and on a server (Postgres). */
 final class Settings
 {
     public static function mode(): string { return Env::get('MODE', 'mock'); }
     public static function live(): bool { return self::mode() === 'live'; }
+    /** On a public server, with or without a real bank: hide error details, require real secrets and signed webhooks. */
+    public static function hardened(): bool { return self::live() || Env::get('APP_ENV') === 'production'; }
 
     public static function dsn(): string { return Env::get('DB_DSN', 'sqlite:' . sys_get_temp_dir() . '/klimatex.db'); }
     public static function dbUser(): ?string { return Env::get('DB_USER'); }
@@ -35,6 +37,8 @@ final class Settings
     public static function methodology(): string { return Env::get('METHODOLOGY', 'gs-just-v1'); }
 
     public static function publicBase(): string { return Env::get('PUBLIC_BASE_URL', 'https://team20.xtradot.co'); }
+    /** Where this API answers, when the website is hosted somewhere else (for example on Vercel). */
+    public static function apiBase(): string { return rtrim(Env::get('API_BASE_URL') ?? self::publicBase(), '/'); }
     public static function webhookUrl(): string { return Env::get('WEBHOOK_URL', 'http://app.team20.svc.cluster.local/hooks/forge'); }
 
     /** "pending" is the placeholder set before the webhook is registered; it is never a real key. */
@@ -50,8 +54,8 @@ final class Settings
         if (strlen($secret) >= 32) {
             return $secret;
         }
-        if (self::live()) {
-            throw new RuntimeException('JWT_SECRET must be set to at least 32 characters in live mode');
+        if (self::hardened()) {
+            throw new RuntimeException('JWT_SECRET must be set to at least 32 characters on a public server');
         }
         return 'klimatex-local-development-only-secret';
     }

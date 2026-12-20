@@ -27,7 +27,7 @@ final class WebhookService
 
     public function handle(Request $request): array
     {
-        if (Settings::live()) {
+        if (Settings::hardened()) {
             self::assertSigned($request->raw, $request->header('x-forge-timestamp'), $request->header('x-forge-signature'), Settings::webhookSecret());
         }
         $body = $request->body;

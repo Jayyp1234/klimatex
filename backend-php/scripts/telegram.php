@@ -20,7 +20,7 @@ if (!($me['ok'] ?? false)) {
     exit(1);
 }
 KvStore::set('telegram:bot', $me['result']['username']);
-$url = rtrim(Settings::publicBase(), '/') . '/api/telegram/webhook';
+$url = Settings::apiBase() . '/api/telegram/webhook';
 $hook = T::api('setWebhook', ['url' => $url, 'secret_token' => T::webhookSecret(), 'allowed_updates' => ['message', 'callback_query'],
     'drop_pending_updates' => true, 'max_connections' => 5]);
 T::api('setMyCommands', ['commands' => [

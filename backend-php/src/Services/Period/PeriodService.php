@@ -226,7 +226,7 @@ final class PeriodService
         $projectId = KvStore::get("registry_project:$owner") ?? Registry::createProject('proj-' . Settings::PROJECT_CODE . '-' . $owner);
         KvStore::set("registry_project:$owner", $projectId);
         $mrvId = Registry::submitMrv($projectId, $period['start_day'], $period['end_day'], $kwh,
-            Settings::publicBase() . '/api/ledger/verify', $this->sites->inverterSerials($eligibleSites), "mrv-$id")['submission_id'];
+            Settings::apiBase() . '/api/ledger/verify', $this->sites->inverterSerials($eligibleSites), "mrv-$id")['submission_id'];
         Registry::verifyMrv($mrvId, "review-$id");
         $issued = Registry::mrvStatus($mrvId);
         if (($issued['status'] ?? '') !== 'verified') {

@@ -187,21 +187,29 @@ export default function HomePage() {
               <p className="mt-3 max-w-[480px] text-[16px] leading-[1.55] text-body">
                 Sign in with your phone number to see your solar, your payouts and your certificate, get tips to earn more, add your fuel receipts, and ask questions in English or Pidgin.
               </p>
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <a href={links.androidApk} download className="inline-flex items-center gap-2 rounded-lg bg-forest px-6 py-3.5 text-[15px] font-medium text-white shadow-sm transition-colors hover:bg-forest-hover">
-                  <Download size={17} /> Download the APK
-                </a>
-                <span className="text-[13px] text-body">
-                  Version {androidApp.version}{androidApp.sizeMb ? ` · ${androidApp.sizeMb} MB` : ""}{androidApp.builtOn ? ` · built ${androidApp.builtOn}` : ""}
-                </span>
-              </div>
-              <p className="mt-3 text-[13px] text-body">Needs {androidApp.requires}. Android will ask you to allow installs from your browser, because the app comes from this site and not the Play Store.</p>
-              {androidApp.sha256 && <p className="mt-2 break-all font-mono text-[11.5px] text-muted">SHA-256 {androidApp.sha256}</p>}
-              <ol className="mt-5 space-y-2 rounded-2xl border border-line bg-white p-4 text-[13.5px] text-body">
-                <li><strong className="text-ink">1.</strong> Open this page on your Android phone and tap Download the APK.</li>
-                <li><strong className="text-ink">2.</strong> Open the file. If Android asks, allow installs from your browser for this one app.</li>
-                <li><strong className="text-ink">3.</strong> Sign in with your phone number. This is a sandbox build with demonstration data.</li>
-              </ol>
+              {links.androidApk ? (
+                <>
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                    <a href={links.androidApk} download className="inline-flex items-center gap-2 rounded-lg bg-forest px-6 py-3.5 text-[15px] font-medium text-white shadow-sm transition-colors hover:bg-forest-hover">
+                      <Download size={17} /> Download the APK
+                    </a>
+                    <span className="text-[13px] text-body">
+                      Version {androidApp.version}{androidApp.sizeMb ? ` · ${androidApp.sizeMb} MB` : ""}{androidApp.builtOn ? ` · built ${androidApp.builtOn}` : ""}
+                    </span>
+                  </div>
+                  <p className="mt-3 text-[13px] text-body">Needs {androidApp.requires}. Android will ask you to allow installs from your browser, because the app comes from this site and not the Play Store.</p>
+                  {androidApp.sha256 && <p className="mt-2 break-all font-mono text-[11.5px] text-muted">SHA-256 {androidApp.sha256}</p>}
+                  <ol className="mt-5 space-y-2 rounded-2xl border border-line bg-white p-4 text-[13.5px] text-body">
+                    <li><strong className="text-ink">1.</strong> Open this page on your Android phone and tap Download the APK.</li>
+                    <li><strong className="text-ink">2.</strong> Open the file. If Android asks, allow installs from your browser for this one app.</li>
+                    <li><strong className="text-ink">3.</strong> Sign in with your phone number. This is a sandbox build with demonstration data.</li>
+                  </ol>
+                </>
+              ) : (
+                <p className="mt-6 text-[15px] text-body">
+                  A new build is on its way. Until then, everything works in your phone&apos;s browser: <a href={links.getStarted} className="font-medium text-leaf underline underline-offset-2">get started here</a>.
+                </p>
+              )}
             </div>
             <PhoneShowcase />
           </div>

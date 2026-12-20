@@ -1,0 +1,95 @@
+# KlimateX on our own server: database, API, payout worker, Telegram bot and nightly backups.
+# The website is on Vercel. See deploy/README.md.
+name: klimatex
+
+x-logs: &logs
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
+x-app: &app
+  image: klimatex-api:${TAG:-latest}
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    APP_ENV: production
+    DB_DSN: pgsql:host=db;port=5432;dbname=klimatex
+    DB_USER: klimatex
+    DB_PASS: ${DB_PASS:?set DB_PASS in deploy/.env}
+    SERVER_URL: ${API_BASE_URL:?set API_BASE_URL in deploy/.env}
+  logging: *logs
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: klimatex
+      POSTGRES_USER: klimatex
+      POSTGRES_PASSWORD: ${DB_PASS:?set DB_PASS in deploy/.env}
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U klimatex -d klimatex"]
+      interval: 5s
+      retries: 12
+    logging: *logs
+
+  app:
+    <<: *app
+    build: ../backend-php
+    # Only this machine can reach it; the web server in front adds HTTPS.
+    ports: ["127.0.0.1:${APP_PORT:-8090}:8080"]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/healthz"]
+      interval: 10s
+      retries: 6
+      start_period: 15s
+
+  worker:
+    <<: *app
+    command: ["php", "scripts/worker.php"]
+    depends_on:
+      app: { condition: service_healthy }
+
+  # Telegram allows one poller per bot: stop the one on the laptop before starting this.
+  bot:
+    <<: *app
+    command: ["php", "scripts/telegram_poll.php"]
+    profiles: [bot]
+    depends_on:
+      app: { condition: service_healthy }
+
+  # One dated dump a day in deploy/backups. Copies are small and are never removed automatically.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      PGPASSWORD: ${DB_PASS}
+    volumes: ["./backups:/backups"]
+    command:
+      - sh
+      - -c
+      - |
+        umask 077
+        while true; do
+          pg_dump -h db -U klimatex -Fc -f "/backups/klimatex-$$(date +%Y%m%d-%H%M).dump" klimatex || echo "backup failed"
+          sleep 86400
+        done
+    depends_on:
+      db: { condition: service_healthy }
+    logging: *logs
+
+  # Only for a server with nothing on ports 80 and 443: docker compose --profile https up -d
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    profiles: [https]
+    ports: ["80:80", "443:443"]
+    command: ["caddy", "reverse-proxy", "--from", "${API_BASE_URL}", "--to", "app:8080"]
+    volumes: ["caddy:/data"]
+    logging: *logs
+
+volumes:
+  db:
+  caddy:

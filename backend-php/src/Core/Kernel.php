@@ -35,10 +35,10 @@ final class Kernel
         } catch (BankError $e) {
             error_log("bank error on {$request->path}: {$e->getMessage()}");
             $response = Response::fail($request, 502, 'The banking sandbox rejected the request.',
-                Settings::live() ? [] : ['bank_status' => $e->status, 'bank_body' => $e->body]);
+                Settings::hardened() ? [] : ['bank_status' => $e->status, 'bank_body' => $e->body]);
         } catch (Throwable $e) {
             error_log((string) $e);
-            $response = Response::fail($request, 500, Settings::live() ? 'Internal server error.' : $e->getMessage());
+            $response = Response::fail($request, 500, Settings::hardened() ? 'Internal server error.' : $e->getMessage());
         }
         return $response->withHeaders($this->cors($request));
     }

@@ -20,6 +20,8 @@ COPY public ./public
 COPY data ./data
 COPY scripts ./scripts
 RUN chown -R www-data:www-data /var/www/html
+# Public address of this server, used in Apache's own redirects. Override at run time.
+ENV SERVER_URL=http://localhost:8080
 EXPOSE 8080
 # Migrations run once at start, never on a request.
 CMD ["sh", "-c", "php scripts/migrate.php && exec apache2-foreground"]

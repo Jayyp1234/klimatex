@@ -82,9 +82,15 @@ final class TelegramService
             [, $body] = Http::call('POST', 'https://api.telegram.org/bot' . Settings::telegramToken() . "/$method", $params, [], 20);
             return $body;
         } catch (Throwable $e) {
-            error_log("telegram: $method failed: " . get_class($e));
+            error_log("telegram: $method failed: " . self::reason($e));
             return ['ok' => false];
         }
+    }
+
+    /** Why a Bot API call failed (status and Telegram's description), with any token stripped. */
+    public static function reason(Throwable $e): string
+    {
+        return get_class($e) . ' ' . preg_replace('/bot\d+:[\w-]+/', 'bot***', mb_substr($e->getMessage(), 0, 300));
     }
 
     /** Sends a file (multipart). Same failure rule as api(). */

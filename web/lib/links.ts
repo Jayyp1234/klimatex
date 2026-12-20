@@ -7,8 +7,8 @@ export const links = {
   /** Companies, installers, auditors and lenders: opens the work-email sign-in. Families use signIn (phone). */
   workSignIn: "/app/?as=work",
   requestDemo: "/app/?as=work",
-  /** The household app for Android, served from the site itself. */
-  androidApk: "/downloads/klimatex.apk",
+  /** The household app for Android. Too big for the repository, so the address is set per deployment; empty hides the download. */
+  androidApk: process.env.NEXT_PUBLIC_ANDROID_APK ?? (process.env.NODE_ENV === "development" ? "/downloads/klimatex.apk" : ""),
 };
 
 /** Details of the APK in public/downloads; update them with each new build. */

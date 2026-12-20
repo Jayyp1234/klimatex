@@ -49,6 +49,10 @@ forwards `https://209-74-72-132.sslip.io` to it from `conf.d/includes/post_virtu
 
 ## Website on Vercel
 
+Live at `https://klimatex-ng.vercel.app` (main) and `https://klimatex.vercel.app`. Some mobile networks can't
+reach the Vercel addresses the second name uses, so share the first. Vercel builds the
+`telegram-bot-and-money-flow` branch on every push; change that in the project's Git settings after merging.
+
 Project root `web`, framework Next.js. Set `NEXT_PUBLIC_API_BASE` to the API address (it is built into the
 pages, so redeploy after changing it). `NEXT_PUBLIC_ANDROID_APK` is the address of the Android download;
 the page hides the button while it is empty. The website's own address must be `PUBLIC_BASE_URL` in `.env`.

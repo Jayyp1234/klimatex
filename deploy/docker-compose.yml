@@ -65,6 +65,7 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
+      PGHOST: db
       PGPASSWORD: ${DB_PASS}
     volumes: ["./backups:/backups"]
     command:
@@ -73,7 +74,7 @@ services:
       - |
         umask 077
         while true; do
-          pg_dump -h db -U klimatex -Fc -f "/backups/klimatex-$$(date +%Y%m%d-%H%M).dump" klimatex || echo "backup failed"
+          pg_dump -U klimatex -Fc -f "/backups/klimatex-$$(date +%Y%m%d-%H%M).dump" klimatex || echo "backup failed"
           sleep 86400
         done
     depends_on:

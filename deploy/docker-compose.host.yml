@@ -1,0 +1,32 @@
+# For servers whose firewall blocks Docker's private networks (CSF on cPanel does, and restarting it
+# removes Docker's rules). Everything shares the server's own network but listens on 127.0.0.1 only.
+# Turn it on in deploy/.env:  COMPOSE_FILE=docker-compose.yml:docker-compose.host.yml
+x-host-app: &host-app
+  network_mode: host
+  environment:
+    DB_DSN: pgsql:host=127.0.0.1;port=${DB_PORT:-55440};dbname=klimatex
+
+services:
+  db:
+    network_mode: host
+    command: ["postgres", "-c", "listen_addresses=127.0.0.1", "-c", "port=${DB_PORT:-55440}"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p ${DB_PORT:-55440} -U klimatex -d klimatex"]
+
+  app:
+    network_mode: host
+    ports: !reset []
+    environment:
+      DB_DSN: pgsql:host=127.0.0.1;port=${DB_PORT:-55440};dbname=klimatex
+      APP_LISTEN: 127.0.0.1:${APP_PORT:-8090}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:${APP_PORT:-8090}/healthz"]
+
+  worker: *host-app
+  bot: *host-app
+
+  backup:
+    network_mode: host
+    environment:
+      PGHOST: 127.0.0.1
+      PGPORT: ${DB_PORT:-55440}

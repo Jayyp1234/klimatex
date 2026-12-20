@@ -41,6 +41,12 @@ real bank API's address and keys switches that back.
    docker compose --profile bot up -d bot
    ```
 
+## The server we use now
+
+`209.74.72.132` is a cPanel server with other sites on it. KlimateX lives in `/opt/klimatex` and uses
+`docker-compose.host.yml`, because that server's firewall blocks Docker's private networks. Apache
+forwards `https://209-74-72-132.sslip.io` to it from `conf.d/includes/post_virtualhost_global.conf`.
+
 ## Website on Vercel
 
 Project root `web`, framework Next.js. Set `NEXT_PUBLIC_API_BASE` to the API address (it is built into the

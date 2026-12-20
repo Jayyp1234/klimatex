@@ -11,12 +11,12 @@ export const links = {
   androidApk: process.env.NEXT_PUBLIC_ANDROID_APK ?? (process.env.NODE_ENV === "development" ? "/downloads/klimatex.apk" : ""),
 };
 
-/** Details of the APK in public/downloads; update them with each new build. */
+/** Details of the APK at links.androidApk; update them with each new build. */
 export const androidApp = {
-  version: "1.0.0",
+  version: "1.1.0",
   sizeMb: 48,
-  sha256: "64e75a2ca764450ec7a92df8292eb94ab723ed766eb3d7ca86a5bad77b7f25ed",
-  builtOn: "11 Nov 2026",
+  sha256: "abe65cbe75c2428bdbbcb7a31d40d5d4fc019044cbd08f0193c5a8172a774648",
+  builtOn: "20 Dec 2026",
   /** Built for ARM phones only (arm64-v8a, armeabi-v7a), minSdk 24. */
   requires: "Android 7 or later, on a phone",
 };
